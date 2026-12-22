@@ -98,7 +98,7 @@ else:
 
 
 base_dir = config.get("savs_path")  # e.g., "/path/to/sav_dir"
-sample_file = config.get("samples_file")
+
 
 
 bgzip = config.get("bgzip")
@@ -109,10 +109,7 @@ if not base_dir:
         "config['savs_path'] is required"
     )
 
-if not sample_file:
-    raise ValueError(
-        "config['samples_file'] is required"
-    )
+
 
 if not bgzip or not tabix:
     raise ValueError("bgzip or tabix path not defined in config.yaml")
@@ -247,7 +244,6 @@ if use_regions:
     rule step2_SPAtests:
         input:
             savFile = resolve_sav_file,
-            sampleFile = sample_file,
             GMMATmodelFile = "step1.rda",
             varianceRatioFile = "step1.varianceRatio.txt"
 
@@ -279,7 +275,6 @@ if use_regions:
             set +e
             step2_SPAtests.R \
               --savFile={input.savFile} \
-              --sampleFile={input.sampleFile} \
               --vcfField=GT \
               --SAIGEOutputFile={output.SAIGEOutputFile} \
               --chrom={params.chromVal} \
@@ -311,7 +306,6 @@ else:
     rule step2_SPAtests:
         input:
             savFile = resolve_sav_file,
-            sampleFile = sample_file,
             GMMATmodelFile = "step1.rda",
             varianceRatioFile = "step1.varianceRatio.txt"
         output:
@@ -334,7 +328,6 @@ else:
             set -euo pipefail
             step2_SPAtests.R \
               --savFile={input.savFile} \
-              --sampleFile={input.sampleFile} \
               --vcfField=GT \
               --SAIGEOutputFile={output.SAIGEOutputFile} \
               --chrom={params.chromVal} \

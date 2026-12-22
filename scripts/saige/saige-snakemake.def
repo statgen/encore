@@ -1,10 +1,10 @@
 Bootstrap: docker
-From: wzhou88/saige:1.5.1
+From: wzhou88/saige:1.5.4
 
 %labels
     Author Encore
-    Description "SAIGE 1.5.1 with Snakemake, bgzip, and tabix"
-    SAIGE_VERSION 1.5.1
+    Description "SAIGE 1.5.4 with Snakemake, bgzip, and tabix"
+    SAIGE_VERSION 1.5.4
     SNAKEMAKE_VERSION 9.14.7
 
 %post

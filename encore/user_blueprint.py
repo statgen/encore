@@ -1,4 +1,6 @@
-from flask import Blueprint, Response, json, render_template, current_app, request, send_file
+import os
+
+from flask import Blueprint, Response, abort, json, render_template, current_app, request, send_file
 from flask_login import current_user, login_required
 from .api_blueprint import calculate_overlaps
 from .genotype import Genotype
@@ -29,12 +31,31 @@ def index():
 def get_jobs():
     return redirect(url_for("user.index"))
 
+SAIGE_NULL_MODEL = "step1.rda"
+
+
+def can_download_saige_null_model(job):
+    return (
+        current_user.rid == job.user_id
+        and job.status == "succeeded"
+        and (job.meta or {}).get("type") in {"saige-bin", "saige-qt"}
+    )
+
+
 @user_area.route("/jobs/<job_id>", methods=["GET"])
 @check_view_job
 def get_job(job_id, job=None):
     pheno = Phenotype.get(job.get_phenotype_id(), current_app.config)
     geno = Genotype.get(job.get_genotype_id(), current_app.config)
     job_obj = job.as_object()
+    if can_download_saige_null_model(job):
+        model_path = job.relative_path(SAIGE_NULL_MODEL)
+        if os.path.isfile(model_path):
+            job_obj["output_files"].append({
+                "path": SAIGE_NULL_MODEL,
+                "size": os.path.getsize(model_path),
+                "name": "Fitted SAIGE null model (.rda)",
+            })
     owner = job.get_owner()
     if pheno is not None:
         job_obj["details"]["phenotype"] = pheno.as_object()
@@ -58,6 +79,8 @@ def get_job_output(job_id, job=None):
 @user_area.route("/jobs/<job_id>/output/<file_name>", methods=["get"])
 @check_view_job
 def get_job_output_file(job_id, file_name, job=None):
+    if file_name == SAIGE_NULL_MODEL and not can_download_saige_null_model(job):
+        abort(404)
     short_name = job_id.partition("-")[0]
     send_as = short_name + "-" + file_name
     return get_job_output(job, file_name, True, send_as=send_as)

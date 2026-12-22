@@ -190,6 +190,7 @@ rule all:
         log_gz
 
 
+
 rule step1_fitNULLGLMM:
     input:
         phenoFile = config["phenoFile"]
@@ -202,6 +203,7 @@ rule step1_fitNULLGLMM:
         plinkFile = config["plinkFile"],
         sampleIDColinphenoFile = config["sampleIDColinphenoFile"],
         traitType = config["traitType"],
+        tauInit = "1,0.5" if config["traitType"] == "binary" else "1,0",
         outputPrefix = config["outputPrefix"],
         nThreads = config["nThreads"],
         IsOverwriteVarianceRatioFile = config["IsOverwriteVarianceRatioFile"],
@@ -235,14 +237,11 @@ rule step1_fitNULLGLMM:
           --invNormalize={params.invNormalize} \
           --outputPrefix={params.outputPrefix} \
           --nThreads={params.nThreads} \
+	  --LOCO=FALSE \
           --IsOverwriteVarianceRatioFile={params.IsOverwriteVarianceRatioFile} \
+          --tauInit={params.tauInit} \
           > {log} 2>&1
         """
-
-
-
-
-
 
 if use_regions:
     rule step2_SPAtests:
@@ -405,3 +404,4 @@ rule gzip_logs:
         mv {output}.tmp {output}
         rm -f {input.step2_logs}
         """
+

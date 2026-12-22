@@ -81,7 +81,7 @@ class SaigeModel(BaseModel):
         optlist["gene_annotation_bed"] = self.app_config["NEAREST_GENE_BED"]
         optlist["savs_path"] = geno.get_sav_path(1)
         optlist["plinkFile"] = geno.get_pca_genotypes_path().replace(".bed", "")
-        optlist["samples_file"] = geno.get_samples_path()
+        #optlist["samples_file"] = geno.get_samples_path()
         # Pass the FASTA itself. The Snakemake workflow derives the index as
         # <reference_fasta>.fai when it builds chromosome regions.
         optlist["reference_fasta"] = geno.get_build_ref_path()
@@ -123,6 +123,7 @@ class SaigeModel(BaseModel):
     def get_postprocessing_commands(self, geno, result_file="./results.txt.gz"):
         cmds = []
         # Added support for the N_case column in binary results and the N column in quantitative results.
+
         cmds.append("zcat -f {} | ".format(result_file) + \
                     'awk -F"\\t" \'BEGIN {OFS="\\t"} ' + \
                     'NR==1 {' + \
